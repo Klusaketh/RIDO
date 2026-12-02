@@ -1,0 +1,68 @@
+erDiagram
+  CUSTOMERS ||--o{ RENTALS : "makes"
+  VEHICLES  ||--o{ RENTALS : "is booked in"
+  RENTALS   ||--o{ PAYMENTS : "is paid through"
+  VEHICLES  ||--o{ MAINTENANCE : "undergoes"
+  CUSTOMERS {
+    int customer_id PK
+    text name
+    text email UK
+    text phone
+    text driver_license UK
+    text address
+    timestamptz created_at
+  }
+  VEHICLES {
+    int vehicle_id PK
+    text plate_number UK
+    text brand
+    text model
+    text type
+    numeric rental_rate
+    text transmission
+    int seating_capacity
+    text fuel_type
+    text availability_status
+    date last_service_date
+    date next_service_due
+    timestamptz created_at
+  }
+  RENTALS {
+    int rental_id PK
+    int customer_id FK
+    int vehicle_id FK
+    date rental_date
+    date return_date
+    date actual_return_date
+    numeric total_amount
+    numeric late_fee
+    text status
+    boolean damage_reported
+    text damage_notes
+    timestamptz created_at
+  }
+  PAYMENTS {
+    int payment_id PK
+    int rental_id FK
+    numeric amount
+    date payment_date
+    text payment_method
+    text payment_status
+    text transaction_ref
+  }
+  MAINTENANCE {
+    int maintenance_id PK
+    int vehicle_id FK
+    date service_date
+    text description
+    numeric cost
+    text status
+    text issue_type
+    timestamptz created_at
+  }
+  ADMINS {
+    int admin_id PK
+    text email UK
+    text password_hash
+    timestamptz created_at
+  }

@@ -22,7 +22,7 @@ export default function Invoice() {
       <div className="rounded-xl border bg-card p-8 shadow-sm print:border-0 print:shadow-none">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-6">
           <div><h1 className="text-2xl font-semibold tracking-tight">Invoice</h1><p className="mt-1 text-sm text-muted-foreground">{i.invoice_number} · issued {fmtDate(i.issued_on)}</p></div>
-          <div className="text-right text-sm"><p className="font-semibold">FleetPilot Rentals</p><StatusBadge status={i.rental.status} /></div>
+          <div className="text-right text-sm"><p className="font-semibold">RIDO Rentals</p><StatusBadge status={i.rental.status} /></div>
         </div>
         <div className="grid gap-6 py-6 sm:grid-cols-2 text-sm">
           <div><p className="text-xs font-medium uppercase text-muted-foreground">Billed to</p><p className="mt-1 font-medium">{i.customer.name}</p><p className="text-muted-foreground">{i.customer.email}<br />{i.customer.phone}<br />{i.customer.address}</p></div>

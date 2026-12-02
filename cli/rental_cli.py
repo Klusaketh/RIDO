@@ -26,7 +26,7 @@ for name, sub in (("vehicles", vehicles), ("customers", customers), ("rentals", 
     app.add_typer(sub, name=name)
 
 API = os.environ.get("RENTAL_API_URL", "http://localhost:8000").rstrip("/")
-TOKEN_FILE = Path.home() / ".fleetpilot_token"
+TOKEN_FILE = Path.home() / ".rido_token"
 
 
 def _headers() -> dict:

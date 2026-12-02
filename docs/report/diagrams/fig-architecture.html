@@ -1,0 +1,20 @@
+<div style="font-family:Arial,Helvetica,sans-serif;color:#1f2937;width:800px;padding:14px;background:#fff">
+<style>.tier{border:1.6px solid #475569;border-radius:10px;padding:14px 16px;margin:0}.t{font-weight:bold;font-size:17px;margin-bottom:10px}
+.row{display:flex;gap:12px}.box{flex:1;border:1.4px solid #94a3b8;border-radius:8px;background:#eef2ff;padding:10px;font-size:14px;text-align:center;line-height:1.35}
+.arrow{text-align:center;font-size:14px;color:#334155;margin:6px 0}.arrow b{font-size:22px;display:block;line-height:1}</style>
+<div style="text-align:center"><div style="display:inline-block;border:1.6px solid #475569;border-radius:20px;padding:8px 26px;font-weight:bold;font-size:16px">Admin (web browser)</div></div>
+<div class="arrow"><b>↓</b>uses the web interface</div>
+<div class="tier" style="background:#f8fafc"><div class="t">Tier 1 · Presentation</div><div class="row">
+<div class="box"><b>React + Vite web application</b><br>login, dashboard, vehicles, customers, rentals, payments, maintenance, reports, AI pages</div>
+<div class="box" style="flex:0.55"><b>Python CLI</b><br>optional second client using the same API</div></div></div>
+<div class="arrow"><b>↓ ↑</b>HTTPS requests with JSON data and a login token (JWT)</div>
+<div style="display:flex;gap:14px;align-items:stretch"><div class="tier" style="flex:1;background:#f8fafc"><div class="t">Tier 2 · Business Logic (FastAPI backend)</div>
+<div class="row"><div class="box">API routes<br>login check, input validation</div><div class="box">Services<br>booking, availability, returns, late fees, payments, reports</div>
+<div class="box">AI services<br>assistant, search, recommendations, pricing, insights</div><div class="box">Repositories<br>the only code that runs SQL</div></div></div>
+<div style="display:flex;flex-direction:column;justify-content:center;font-size:13px;color:#334155;text-align:center;width:150px">
+<span style="border-top:1.6px dashed #475569;margin-bottom:6px"></span>language tasks only<br>(when a key is set)</div>
+<div class="tier" style="width:150px;border-style:dashed;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px">Google Gemini API<br>(external, optional)</div></div>
+<div class="arrow"><b>↓ ↑</b>SQL queries over an encrypted connection</div>
+<div class="tier" style="background:#f8fafc"><div class="t">Tier 3 · Data</div><div class="row">
+<div class="box"><b>Supabase PostgreSQL</b><br>tables: customers, vehicles, rentals, payments, maintenance, admins · keys, constraints, indexes, row level security</div></div></div>
+<p style="font-size:13px;color:#475569;margin:12px 0 0;text-align:center">The browser never connects to the database directly and never receives database or AI keys.</p></div>

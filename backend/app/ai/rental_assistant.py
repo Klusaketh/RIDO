@@ -126,6 +126,8 @@ def _fallback(c, messages: list[ChatMessage], today: date, customer_id: int | No
         v = r["vehicle"]
         lines.append(f"{i}. {v['brand']} {v['model']} ({v['type']}, {v['seating_capacity']} seats, {v['transmission']}): "
                      f"₹{v['rental_rate']:,.0f}/day, about ₹{r['estimated_total']:,.0f} total. Match {r['match_score']:.0f}/100.")
+    if rec.get("note"):
+        lines.append(rec["note"])
     best = top[0]
     lines.append(f"My top pick is the {best['vehicle']['brand']} {best['vehicle']['model']}. Press Book to continue.")
     draft = {"draft": True, "vehicle_id": best["vehicle"]["vehicle_id"], "vehicle": f"{best['vehicle']['brand']} {best['vehicle']['model']}",

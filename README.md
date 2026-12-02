@@ -1,4 +1,4 @@
-# FleetPilot: AI-powered Vehicle Rental Management System
+# RIDO: AI-powered Vehicle Rental Management System
 
 A three-tier web application for managing vehicles, customers, rentals, payments and maintenance, with five AI features that work from the live database. Built from the project document *15. Vehicle Rental System* (guide: Mr. Karunakar Eede).
 
@@ -50,7 +50,7 @@ python cli/rental_cli.py --help
 
 ## Tests
 ```bash
-cd backend && python -m pytest -q          # 39 tests; creates/uses a separate rentaldb_test database
+cd backend && python -m pytest -q          # 40 tests; creates/uses a separate rentaldb_test database
 # browser end-to-end (stack must be running; needs Playwright with Chromium)
 BASE_URL=http://127.0.0.1:5173 ADMIN_EMAIL=admin@rental.local ADMIN_PASSWORD=Admin@12345 node e2e/smoke.cjs
 ```

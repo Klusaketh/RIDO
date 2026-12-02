@@ -64,7 +64,7 @@ It could with the anon key, but then validation and rules would live in the brow
 ## Deployment and testing
 **28. What is the deployment architecture?** Vercel serves the static React build; Render runs FastAPI; Supabase hosts PostgreSQL. CORS allows only the Vercel origin.
 
-**29. What did you test?** 39 backend tests (cost calculation, overlap rejection including back-to-back edges, concurrency, raw-SQL constraint, return/late fee, payments, auth, AI parsing/scoring/fallbacks) and a 28-step browser test covering login, vehicle and customer creation, search, booking, double-booking rejection, amount, payment, return, availability, maintenance, the AI features, reload persistence, dark mode, mobile layout and sign-out. It ran in development and against a production-style build with a different API origin.
+**29. What did you test?** 40 backend tests (cost calculation, overlap rejection including back-to-back edges, concurrency, raw-SQL constraint, return/late fee, payments, auth, AI parsing/scoring/fallbacks) and a 28-step browser test covering login, vehicle and customer creation, search, booking, double-booking rejection, amount, payment, return, availability, maintenance, the AI features, reload persistence, dark mode, mobile layout and sign-out. It ran in development and against a production-style build with a different API origin.
 
 **30. What is not verified?** Live calls to Gemini (no API key during development), and the Supabase/Render/Vercel deployments, which need your accounts. The code handles both situations (fallback mode; deployment guide with a verification checklist).
 

@@ -185,3 +185,9 @@ def test_business_insights_llm_output_is_schema_validated(client, auth):
     llm_client.set_provider(FakeProvider({"summary": "S", "insights": [{"title": "T", "detail": "D", "type": "info"}], "recommendations": ["R"]}))
     r = client.get("/api/ai/business-insights", headers=auth).json()
     assert r["mode"] == "llm" and r["report"]["insights"][0]["title"] == "T"
+
+
+def test_assistant_says_when_budget_was_relaxed(client, auth, make_vehicle):
+    make_vehicle(model="PriceyOnly", type="Luxury", rental_rate=9500, seating_capacity=5)
+    r = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": f"luxury car for 2 people under ₹1,000 per day from {d(700)} to {d(702)}"}]}, headers=auth).json()
+    assert r["vehicles"] and "above your budget" in r["reply"]

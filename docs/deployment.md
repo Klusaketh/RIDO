@@ -18,14 +18,14 @@ The same code was verified locally against PostgreSQL 16 in a production-style s
 
 ## 2. Backend: Render
 1. Push this repository to GitHub (the `.gitignore` keeps `.env` files out).
-2. Render → **New → Blueprint** → select the repo. It reads `render.yaml` and creates the `fleetpilot-api` web service (root dir `backend`).
+2. Render → **New → Blueprint** → select the repo. It reads `render.yaml` and creates the `rido-api` web service (root dir `backend`).
 3. Fill in the environment variables it asks for:
 
 | Variable | Value |
 |---|---|
 | `DATABASE_URL` | the Supabase pooled URI with `?sslmode=require` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | the same values you used for seeding (password must not be the demo default) |
-| `CORS_ORIGINS` | your Vercel URL, e.g. `https://fleetpilot.vercel.app` (add it after step 3, then redeploy) |
+| `CORS_ORIGINS` | your Vercel URL, e.g. `https://rido.vercel.app` (add it after step 3, then redeploy) |
 | `GEMINI_API_KEY` | key from aistudio.google.com (optional; without it AI runs in rule-based mode) |
 | `GEMINI_MODEL` | a currently available Gemini model name (default `gemini-2.5-flash`; change it if Google has retired it) |
 | `JWT_SECRET` | generated automatically |

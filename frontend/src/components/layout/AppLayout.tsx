@@ -35,7 +35,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     <nav className="flex h-full flex-col bg-sidebar text-sidebar-foreground" aria-label="Main">
       <div className="flex items-center gap-2.5 px-5 py-5">
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Car className="h-5 w-5" /></div>
-        <div className="leading-tight"><p className="text-sm font-semibold text-white">FleetPilot</p><p className="text-[11px] text-sidebar-foreground/70">Rental Management</p></div>
+        <div className="leading-tight"><p className="text-sm font-semibold text-white">RIDO</p><p className="text-[11px] text-sidebar-foreground/70">Rental Management</p></div>
       </div>
       <ul className="flex-1 space-y-0.5 px-3 py-2">
         {NAV.map(({ to, label, icon: Icon }) => (

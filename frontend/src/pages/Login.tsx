@@ -22,7 +22,7 @@ export default function Login() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="relative hidden flex-col justify-between overflow-hidden bg-sidebar p-12 text-white lg:flex">
-        <div className="flex items-center gap-2.5"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Car className="h-5 w-5" /></div><span className="text-lg font-semibold">FleetPilot</span></div>
+        <div className="flex items-center gap-2.5"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Car className="h-5 w-5" /></div><span className="text-lg font-semibold">RIDO</span></div>
         <div>
           <h2 className="max-w-md text-4xl font-semibold leading-tight tracking-tight">Run your rental fleet with AI that works from your own data.</h2>
           <ul className="mt-8 space-y-4 text-sm text-slate-300">
@@ -36,7 +36,7 @@ export default function Login() {
       </div>
       <div className="flex items-center justify-center p-6">
         <form onSubmit={handleSubmit(onSubmit)} className="animate-in w-full max-w-sm space-y-5" noValidate>
-          <div className="lg:hidden flex items-center gap-2"><div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Car className="h-5 w-5" /></div><span className="font-semibold">FleetPilot</span></div>
+          <div className="lg:hidden flex items-center gap-2"><div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Car className="h-5 w-5" /></div><span className="font-semibold">RIDO</span></div>
           <div><h1 className="text-2xl font-semibold tracking-tight">Admin sign in</h1><p className="mt-1 text-sm text-muted-foreground">Enter your administrator credentials to continue.</p></div>
           <Field label="Email" error={errors.email?.message}><Input type="email" autoComplete="username" autoFocus {...register('email')} /></Field>
           <Field label="Password" error={errors.password?.message}><Input type="password" autoComplete="current-password" {...register('password')} /></Field>

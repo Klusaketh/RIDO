@@ -1,0 +1,12 @@
+flowchart TB
+  IN["Admin request<br/>(sentence, preferences or button click)"] --> SVC["AI service in the backend"]
+  SVC --> CALC["Deterministic logic on real data<br/>filters, availability, scores, prices, totals, aggregates"]
+  SVC --> K{"Gemini key set and<br/>call succeeds?"}
+  K -->|yes| LLM["Gemini understands the sentence<br/>or writes the explanation"]
+  LLM --> VAL{"Output passes<br/>validation?"}
+  VAL -->|no| RB
+  K -->|no| RB["Rule-based parser<br/>or template sentence"]
+  VAL -->|yes| MERGE["Combine results"]
+  RB --> MERGE
+  CALC --> MERGE
+  MERGE --> OUT["Response labelled 'llm' or 'rule_based'"]
