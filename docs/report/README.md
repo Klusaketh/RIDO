@@ -3,6 +3,7 @@
 | File / folder | What it is |
 |---|---|
 | `RIDO_Vehicle_Rental_Management_System_Project_Documentation.docx` | The report in Word format (A4, title page, contents, list of figures and tables, page numbers) |
+| `RIDO_Vehicle_Rental_Management_System_Project_Documentation.doc` | The same report in the older Word 97–2003 (.doc) format |
 | `RIDO_Vehicle_Rental_Management_System_Project_Documentation.pdf` | The same report as PDF |
 | `RIDO_Vehicle_Rental_Management_System_Project_Documentation.md` | Editable source text of the report |
 | `figures/` | Every image used in the report: `fig-*.png` diagrams and `scr-*.png` screenshots of the running app |
@@ -18,7 +19,11 @@ From the repository root (needs Node with the `docx` package, LibreOffice and po
 python3 docs/report/build/build_report.py
 ```
 
-This builds the DOCX twice so the contents pages carry real page numbers, then writes the PDF.
+This builds the DOCX twice so the contents pages carry real page numbers, then writes the PDF. For the .doc version run:
+
+```bash
+cd docs/report && soffice --headless --convert-to doc:"MS Word 97" RIDO_Vehicle_Rental_Management_System_Project_Documentation.docx
+```
 
 Diagrams (needs Playwright with Chromium and the `mermaid` npm package):
 

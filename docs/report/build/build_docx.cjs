@@ -6,7 +6,7 @@ const path = require('path')
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType, ShadingType, AlignmentType,
   HeadingLevel, LevelFormat, BorderStyle, Header, Footer, PageNumber, PageBreak, Bookmark, InternalHyperlink,
-  TabStopType, TabStopPosition, LeaderType, NumberFormat, VerticalAlign,
+  TabStopType, TabStopPosition, LeaderType, NumberFormat, VerticalAlign, UnderlineType,
 } = require('docx')
 
 const [mdPath, outPath, mapPath] = process.argv.slice(2)
@@ -142,7 +142,7 @@ function entryLine(e, indent, bold) {
   return P({
     tabStops: [{ type: TabStopType.RIGHT, position: CONTENT_W, leader: LeaderType.DOT }],
     indent: { left: indent }, spacing: { before: bold ? 100 : 20, after: 20 },
-    children: [new InternalHyperlink({ anchor: e.id, children: [new TextRun({ text: e.text, bold, font: BODY_FONT, size: 23 }), new TextRun({ text: `\t${page}`, bold, font: BODY_FONT, size: 23 })] })],
+    children: [new InternalHyperlink({ anchor: e.id, children: [new TextRun({ text: e.text, bold, font: BODY_FONT, size: 23, color: INK, underline: { type: UnderlineType.NONE } }), new TextRun({ text: `\t${page}`, bold, font: BODY_FONT, size: 23, color: INK, underline: { type: UnderlineType.NONE } })] })],
   })
 }
 const frontHeading = (t) => P({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 300 }, children: [new TextRun({ text: t, bold: true, font: HEAD_FONT, size: 30, color: INK })] })
