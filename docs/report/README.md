@@ -9,6 +9,7 @@
 | `figures/` | Every image used in the report: `fig-*.png` diagrams and `scr-*.png` screenshots of the running app |
 | `diagrams/` | Diagram sources: `make_diagrams.py` (use case, DFD, sequence, architecture, layers) and `*.mmd` Mermaid files (ER, AI flow) |
 | `build/` | Scripts that rebuild the report |
+| `simple/` | **Short version** in the same format as the original `15.Vehicle_Rental_System.docx` (DOCX, DOC and PDF), built by `simple/make_simple_doc.py` from that file's styles |
 
 Before submitting, replace the placeholders in square brackets (student names, roll numbers, branch, department, college and university) in the `.md` file and rebuild, or edit them directly in the `.docx`.
 
