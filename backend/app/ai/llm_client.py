@@ -88,7 +88,8 @@ class LLMClient:
                 return resp
             except Exception as e:                       # network, quota, 5xx ...
                 last = e
-                self.last_error = type(e).__name__
+                # e.g. "ClientError 401 UNAUTHENTICATED": the provider's reason, never the message text or the key
+                self.last_error = " ".join(str(x) for x in (type(e).__name__, getattr(e, "code", None), getattr(e, "status", None)) if x)
                 code = getattr(e, "code", None)
                 log.warning("LLM call failed (%s %s), attempt %d", type(e).__name__, code, i + 1)
                 if isinstance(code, int) and 400 <= code < 500 and code != 429:

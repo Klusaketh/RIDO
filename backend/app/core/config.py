@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     timezone: str = "Asia/Kolkata"
     late_fee_multiplier: float = 1.0          # late fee per extra day = daily rate x multiplier
 
+    @field_validator("database_url", "gemini_api_key", "gemini_model", "admin_password", "cors_origins", mode="before")
+    @classmethod
+    def _trim(cls, v):
+        # Values pasted into a hosting dashboard often pick up spaces, line breaks or quotes.
+        return v.strip().strip("\"'").strip() if isinstance(v, str) else v
+
     @field_validator("database_url")
     @classmethod
     def _normalise_db_url(cls, v: str) -> str:

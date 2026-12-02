@@ -104,3 +104,15 @@ def test_assistant_cannot_draft_a_guessed_vehicle(monkeypatch):
     assert "Unknown vehicle_id" in results[0][1]["error"]
     assert out["mode"] == "ai" and out["draft"]["vehicle"]["vehicle_id"] == 2
     assert [c["ok"] for c in out["tool_calls"]] == [False, True, True]
+
+
+def test_pasted_settings_are_trimmed_and_errors_name_the_reason(monkeypatch):
+    from app.core.config import Settings
+    s = Settings(database_url=" postgresql://u:p@h/db\n", jwt_secret="x" * 40, gemini_api_key=' "AQ.abc" \n')
+    assert s.gemini_api_key == "AQ.abc" and s.database_url == "postgresql+psycopg://u:p@h/db"
+    err = ApiError(401)
+    err.status = "UNAUTHENTICATED"
+    c, _ = _client(monkeypatch, err)
+    with pytest.raises(LLMUnavailable):
+        c._call("hi", None)
+    assert c.last_error == "ApiError 401 UNAUTHENTICATED"

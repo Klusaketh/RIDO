@@ -50,6 +50,7 @@ def main():
     ap.add_argument("--url", default="http://localhost:5173")
     ap.add_argument("--email", required=True)
     ap.add_argument("--password", required=True)
+    ap.add_argument("--api", default="", help="API origin when it differs from --url, e.g. https://rido-rental-api.onrender.com")
     ap.add_argument("--headed", action="store_true")
     ap.add_argument("--trace", action="store_true")
     a = ap.parse_args()
@@ -142,12 +143,12 @@ def main():
             expect(dialog.get_by_text("No vehicle is free for this search")).to_be_visible()
             page.keyboard.press("Escape")
             # and the API itself returns 409 for a forced attempt
-            out = page.evaluate("""async ([plate, from, to]) => {
+            out = page.evaluate("""async ([plate, from, to, api]) => {
                 const h = {Authorization: 'Bearer ' + localStorage.getItem('rido.token'), 'Content-Type': 'application/json'};
-                const v = await (await fetch('/api/vehicles?q=' + plate, {headers: h})).json();
-                const r = await fetch('/api/rentals', {method: 'POST', headers: h,
+                const v = await (await fetch(api + '/api/vehicles?q=' + plate, {headers: h})).json();
+                const r = await fetch(api + '/api/rentals', {method: 'POST', headers: h,
                     body: JSON.stringify({customer_id: 1, vehicle_id: v[0].vehicle_id, rental_date: from, return_date: to})});
-                return r.status; }""", [plate, (today + timedelta(days=1)).isoformat(), (today + timedelta(days=2)).isoformat()])
+                return r.status; }""", [plate, (today + timedelta(days=1)).isoformat(), (today + timedelta(days=2)).isoformat(), a.api.rstrip("/")])
             assert out == 409, f"expected 409, got {out}"
 
         def my_row():
