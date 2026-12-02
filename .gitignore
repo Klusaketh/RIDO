@@ -1,0 +1,19 @@
+# secrets
+.env
+.env.*
+!.env.example
+# local tooling / data
+.venv/
+.local-pg/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+dist/
+frontend/dist/
+.vercel/
+test-results/
+playwright-report/
+*.tsbuildinfo
+e2e/screens/
+.pgdata/
