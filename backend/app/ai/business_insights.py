@@ -8,7 +8,7 @@ from decimal import Decimal
 
 from app.ai.llm_client import LLMUnavailable, get_llm
 from app.core.config import today
-from app.core.database import read_only
+from app.core.database import parallel
 from app.repositories import report_repository as reports
 from app.schemas.ai import BusinessReport
 
@@ -49,19 +49,11 @@ def _clean(rows: list[dict]) -> list[dict]:
 
 def collect() -> dict:
     t = today()
-    with read_only() as conn:
-        s = reports.summary(conn, t)
-        trend = reports.revenue_trend(conn, t, 12)
-        util = reports.vehicle_utilisation(conn, t)
-        data = {
-            "summary": s, "trend": trend, "util": util,
-            "most_rented": reports.most_rented(conn, 5),
-            "top_customers": reports.top_customers(conn, 5),
-            "by_type": reports.rentals_by_type(conn),
-            "maint": reports.maintenance_costs(conn, t),
-            "service_due": reports.service_due(conn, t, 14),
-            "activity": reports.customer_activity(conn, t),
-        }
+    s, trend, util, most, top, by_type, maint, due, activity = parallel(
+        lambda c: reports.summary(c, t), lambda c: reports.revenue_trend(c, t, 12), lambda c: reports.vehicle_utilisation(c, t),
+        lambda c: reports.most_rented(c, 5), lambda c: reports.top_customers(c, 5), lambda c: reports.rentals_by_type(c),
+        lambda c: reports.maintenance_costs(c, t), lambda c: reports.service_due(c, t, 14), lambda c: reports.customer_activity(c, t))
+    data = {"most_rented": most, "top_customers": top, "by_type": by_type, "maint": maint, "service_due": due, "activity": activity}
     rev = [_f(m["revenue"]) for m in trend]
     last3, prev3 = sum(rev[-4:-1]), sum(rev[-7:-4])          # last 3 complete months vs the 3 before
     fleet_util = sum(_f(u["days_90"]) for u in util) / (90 * max(1, len(util)))

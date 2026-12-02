@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Cog, Fuel, Search, Users, X, Zap } from "lucide-react";
-import { forwardRef, ReactNode, useEffect, useId, useMemo, useState } from "react";
+import { forwardRef, ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { addDays, money } from "../format";
 import credits from "../vehiclePhotos.json";
@@ -41,7 +41,7 @@ export function VehiclePhoto({ name, type, className = "", eager }: { name: stri
   return (
     <div className={`vphoto ${className}`}>
       {p && !failed
-        ? <img src={`/vehicles/${className.includes("vthumb") ? p.file.replace(".webp", "-s.webp") : p.file}`} alt={name} loading={eager ? "eager" : "lazy"} decoding="async" style={{ objectPosition: p.focus }} onError={() => setFailed(true)} />
+        ? <img src={`/vehicles/${p.file.replace(".webp", className.includes("vthumb") ? "-s.webp" : className.includes("bk-photo") ? ".webp" : "-m.webp")}`} alt={name} loading={eager ? "eager" : "lazy"} decoding="async" style={{ objectPosition: p.focus }} onError={() => setFailed(true)} />
         : <Silhouette type={type} />}
     </div>
   );
@@ -114,6 +114,7 @@ export function useVehicleFilters<T extends CardVehicle & { plate_number?: strin
   const [f, setF] = useState<Filters>(NO_FILTERS);
   const [scores, setScores] = useState<Map<number, number>>(new Map());
   const [scoring, setScoring] = useState(true);
+  const first = useRef(true);
   const ceiling = useMemo(() => Math.ceil(Math.max(1000, ...(list ?? []).map((v) => v.rental_rate)) / 500) * 500, [list]);
   const { sort, type, transmission, seats, max } = f;
   // "Recommended" needs a trip to score against: the chosen filters, else a group of four on a mid-range budget.
@@ -124,14 +125,16 @@ export function useVehicleFilters<T extends CardVehicle & { plate_number?: strin
     if (sort !== "recommended") return setScoring(false);
     let live = true;
     setScoring(true);
+    // Typing and dragging are debounced; the first load isn't, so it runs alongside the vehicle list.
     const t = setTimeout(() => {
+      first.current = false;
       api.post<RecommendationResponse>(endpoint, {
         budget_per_day: budget, passengers: people, duration_days: Math.min(90, Math.max(1, days)), start_date: start || undefined,
         vehicle_type: type || undefined, transmission: transmission || undefined, explain: false, top_n: 50,
       }).then((r) => live && setScores(new Map(r.recommendations.map((x) => [x.vehicle.vehicle_id, x.match_score]))))
         .catch(() => live && setScores(new Map()))
         .finally(() => live && setScoring(false));
-    }, 250);
+    }, first.current ? 0 : 250);
     return () => { live = false; clearTimeout(t); };
   }, [sort, type, transmission, people, budget, start, days, endpoint]);
 
@@ -196,6 +199,9 @@ export function VehicleToolbar({ f, setF, ceiling, count, trip, children }: {
     </div>
   );
 }
+
+/** Whole days between two dates, for the score request; billed days and prices always come from the API. */
+export const tripDays = (start: string, end: string) => Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000) || 1);
 
 /** Keeps the return date after the pick-up date. */
 export const fixEnd = (start: string, end: string) => (end < start ? addDays(start, 1) : end);

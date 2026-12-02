@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.config import today
 from app.core.database import read_only, transaction
-from app.core.errors import BookingConflict, BusinessRuleViolation, NotFound
+from app.core.errors import BookingConflict, BusinessRuleViolation, CustomerNotFound, NotFound
 from app.repositories import customer_repository as customers
 from app.repositories import maintenance_repository as maintenance
 from app.repositories import payment_repository as payments
@@ -62,7 +62,7 @@ def create_booking(data: RentalCreate, *, self_service: bool = False) -> dict:
         raise BusinessRuleViolation("Rental date cannot be in the past")
     with transaction() as conn:
         if customers.get(conn, data.customer_id) is None:
-            raise NotFound(f"Customer #{data.customer_id} not found")
+            raise CustomerNotFound(f"Customer #{data.customer_id} not found")
         if self_service:
             customers.lock(conn, data.customer_id)          # serialises this customer's own requests
             if rentals.count_reserved(conn, data.customer_id) >= MAX_OPEN_RESERVATIONS:
@@ -153,7 +153,7 @@ def cancel(rental_id: int) -> dict:
 def customer_history(customer_id: int) -> list[dict]:
     with read_only() as conn:
         if customers.get(conn, customer_id) is None:
-            raise NotFound(f"Customer #{customer_id} not found")
+            raise CustomerNotFound(f"Customer #{customer_id} not found")
         return [to_out(r) for r in rentals.list_rentals(conn, customer_id=customer_id)]
 
 

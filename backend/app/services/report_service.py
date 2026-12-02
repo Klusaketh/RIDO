@@ -4,7 +4,7 @@ import io
 from datetime import date
 
 from app.core.config import today
-from app.core.database import read_only
+from app.core.database import parallel, read_only
 from app.core.errors import BusinessRuleViolation
 from app.repositories import payment_repository as payments
 from app.repositories import rental_repository as rentals
@@ -47,18 +47,20 @@ def maintenance_costs() -> dict:
 
 def dashboard() -> dict:
     t = today()
-    with read_only() as conn:
-        return {
-            "summary": _num(reports.summary(conn, t)),
-            "revenue_trend": [_num(r) for r in reports.revenue_trend(conn, t, 12)],
-            "rentals_by_type": [_num(r) for r in reports.rentals_by_type(conn)],
-            "payment_methods": [_num(r) for r in reports.payment_methods(conn)],
-            "recent_bookings": [_num(r) for r in rentals.list_rentals(conn, limit=7, newest=True)],
-            "most_rented": [_num(r) for r in reports.most_rented(conn, 5)],
-            "recent_activity": [_num(r) for r in reports.recent_activity(conn, 10)],
-            "service_due": reports.service_due(conn, t, 14),
-            "as_of": t.isoformat(),
-        }
+    summary_, trend, by_type, methods, recent, most, activity, due = parallel(
+        lambda c: reports.summary(c, t),
+        lambda c: reports.revenue_trend(c, t, 12),
+        lambda c: reports.rentals_by_type(c),
+        lambda c: reports.payment_methods(c),
+        lambda c: rentals.list_rentals(c, limit=7, newest=True),
+        lambda c: reports.most_rented(c, 5),
+        lambda c: reports.recent_activity(c, 10),
+        lambda c: reports.service_due(c, t, 14),
+    )
+    nums = lambda rows: [_num(r) for r in rows]  # noqa: E731
+    return {"summary": _num(summary_), "revenue_trend": nums(trend), "rentals_by_type": nums(by_type),
+            "payment_methods": nums(methods), "recent_bookings": nums(recent), "most_rented": nums(most),
+            "recent_activity": nums(activity), "service_due": due, "as_of": t.isoformat()}
 
 
 EXPORTS = ("rentals", "payments", "vehicles", "customers", "most-rented", "top-customers", "revenue-trend")

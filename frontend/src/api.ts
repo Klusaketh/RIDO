@@ -36,6 +36,7 @@ export const session = {
     return localStorage.getItem(NAME_KEY);
   },
   save(t: TokenResponse) {
+    cache.clear();                     // never show one account's data to the next
     localStorage.setItem(TOKEN_KEY, t.access_token);
     localStorage.setItem(EMAIL_KEY, t.email);
     localStorage.setItem(EXPIRES_KEY, String(Date.now() + t.expires_in * 1000));
@@ -43,6 +44,7 @@ export const session = {
     localStorage.setItem(NAME_KEY, t.name ?? "");
   },
   clear() {
+    cache.clear();
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(EMAIL_KEY);
     localStorage.removeItem(EXPIRES_KEY);
@@ -55,6 +57,10 @@ let onUnauthorized: () => void = () => {};
 export function setUnauthorizedHandler(fn: () => void) {
   onUnauthorized = fn;
 }
+
+/** Last answer per GET url, for this session only. Pages show it at once and refresh it in the background. */
+const cache = new Map<string, unknown>();
+export type Cached<T> = Promise<T> & { cached?: T };
 
 type Query = Record<string, string | number | boolean | null | undefined>;
 
@@ -95,7 +101,16 @@ async function request<T>(method: string, path: string, opts: { query?: Query; b
 }
 
 export const api = {
-  get: <T>(path: string, query?: Query) => request<T>("GET", path, { query }),
+  get<T>(path: string, query?: Query): Cached<T> {
+    const key = url(path, query);
+    const token = session.token;
+    const p: Cached<T> = request<T>("GET", path, { query }).then((d) => {
+      if (session.token === token) cache.set(key, d);
+      return d;
+    });
+    p.cached = cache.get(key) as T | undefined;
+    return p;
+  },
   post: <T>(path: string, body?: unknown, query?: Query) => request<T>("POST", path, { body, query }),
   patch: <T>(path: string, body: unknown) => request<T>("PATCH", path, { body }),
   del: (path: string) => request<void>("DELETE", path),

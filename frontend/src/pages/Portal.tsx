@@ -6,7 +6,7 @@ import { api, errorMessage } from "../api";
 import { useApp } from "../App";
 import { BookingDrawer, type BookingPrefill } from "../components/booking";
 import { Badge, Empty, ErrorBox, Field, PageHeader, Presence, Reveal, RoadScene, Route, Skeleton, useAsync, useConfirm, useToast } from "../components/ui";
-import { fixEnd, NO_FILTERS, useVehicleFilters, VehicleCard, VehiclePhoto, VehicleToolbar } from "../components/vehicles";
+import { fixEnd, NO_FILTERS, tripDays, useVehicleFilters, VehicleCard, VehiclePhoto, VehicleToolbar } from "../components/vehicles";
 import { addDays, date, money } from "../format";
 import type { PortalVehicle, Rental } from "../types";
 import { InvoiceModal } from "./Rentals";
@@ -20,8 +20,8 @@ export function BrowseVehicles() {
   const [booked, setBooked] = useState(false);
   const { data, error, loading, reload } = useAsync(
     () => (start && end >= start ? api.get<PortalVehicle[]>("/portal/vehicles", { from: start, to: end }) : Promise.resolve([] as PortalVehicle[])), [start, end]);
-  const days = data?.[0]?.estimate.days ?? 1;
-  const { f, setF, rows, ceiling, trip, score, scoring, ready } = useVehicleFilters(data, { start, days, endpoint: "/portal/recommendations" });
+  const days = data?.[0]?.estimate.days ?? tripDays(start, end);
+  const { f, setF, rows, ceiling, trip, score, scoring, ready } = useVehicleFilters(data, { start, days: tripDays(start, end), endpoint: "/portal/recommendations" });
 
   return (
     <div>

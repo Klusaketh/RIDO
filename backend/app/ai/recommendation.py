@@ -8,11 +8,12 @@ from datetime import timedelta
 
 from app.ai.llm_client import LLMUnavailable, get_llm
 from app.core.config import today
-from app.core.database import read_only
-from app.core.errors import NotFound
+from app.core.database import parallel
+from app.core.errors import CustomerNotFound
 from app.repositories import customer_repository as customers
+from app.repositories import vehicle_repository as vehicles
 from app.schemas.ai import Explanations, RecommendationRequest
-from app.services import availability_service, billing_service
+from app.services import billing_service
 
 RELATED = {"SUV": {"MUV", "Luxury"}, "MUV": {"SUV"}, "Sedan": {"Hatchback", "Luxury"},
            "Hatchback": {"Sedan"}, "Luxury": {"Sedan", "SUV"}, "Bike": {"Scooter"}, "Scooter": {"Bike"}}
@@ -65,18 +66,15 @@ def recommend(req: RecommendationRequest, top_n: int | None = None) -> dict:
     t = today()
     start = max(req.start_date or t, t)
     end = start + timedelta(days=req.duration_days)
-    type_pref: dict[str, int] = {}
-    rented_before: dict[int, int] = {}
-    if req.customer_id:
-        with read_only() as conn:
-            if customers.get(conn, req.customer_id) is None:
-                raise NotFound(f"Customer #{req.customer_id} not found")
-            type_pref = customers.type_preferences(conn, req.customer_id)
-            rented_before = customers.vehicles_rented(conn, req.customer_id)
-
     # Hard constraints: genuinely free for the dates, enough seats, not wildly over budget.
-    pool = availability_service.search(start=start, end=end, min_seats=req.passengers,
-                                       max_rate=req.budget_per_day * 1.5, limit=500)
+    reads = [lambda c: vehicles.search_free(c, start=start, end=end, today=t, min_seats=req.passengers,
+                                            max_rate=req.budget_per_day * 1.5, limit=500)]
+    if req.customer_id:
+        reads.append(lambda c: customers.rental_profile(c, req.customer_id))
+    pool, *rest = parallel(*reads)
+    if rest and rest[0] is None:
+        raise CustomerNotFound(f"Customer #{req.customer_id} not found")
+    type_pref, rented_before = rest[0] if rest else ({}, {})
     if req.passengers > 2:
         pool = [v for v in pool if v["type"] not in TWO_WHEELERS]
     if not pool:

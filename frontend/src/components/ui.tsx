@@ -4,7 +4,7 @@ import {
 } from "lucide-react";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { errorMessage } from "../api";
+import { type Cached, errorMessage } from "../api";
 import { shortDate } from "../format";
 import type { AIMode } from "../types";
 
@@ -13,8 +13,8 @@ export const EASE = [0.22, 1, 0.36, 1] as const;
 export const Presence = AnimatePresence;
 
 // ---------------------------------------------------------------- data hook
-/** Loads data, keeps the previous value visible while refetching (no layout jump). */
-export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
+/** Loads data. Shows what was loaded before (if anything) at once, then swaps in the fresh answer without a layout jump. */
+export function useAsync<T>(fn: () => Cached<T>, deps: unknown[]) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -24,8 +24,9 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
     const id = ++seq.current;
     setLoading(true);
     setError(null);
-    fn()
-      .then((d) => id === seq.current && setData(d))
+    const p = fn();
+    if (p.cached !== undefined) setData(p.cached);
+    p.then((d) => id === seq.current && setData(d))
       .catch((e) => id === seq.current && setError(errorMessage(e)))
       .finally(() => id === seq.current && setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps

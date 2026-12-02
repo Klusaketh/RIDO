@@ -1,9 +1,12 @@
 """Tier 2 entry point: FastAPI app, CORS, routers and consistent JSON errors."""
 import logging
+import threading
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
 from sqlalchemy.exc import IntegrityError, OperationalError
@@ -11,7 +14,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from app.ai.llm_client import get_llm
 from app.api.routes import ai, auth, customers, maintenance, payments, portal, rentals, reports, vehicles
 from app.core.config import get_settings, today
-from app.core.database import ping
+from app.core.database import ping, warm_up
 from app.core.errors import AppError
 from app.middleware.dependencies import get_current_admin
 from app.middleware.rate_limit import limiter
@@ -20,9 +23,17 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("rental")
 settings = get_settings()
 
-app = FastAPI(title="RIDO Vehicle Rental API", version="1.0.0",
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    threading.Thread(target=warm_up, daemon=True).start()       # don't delay start-up (or Render's health check)
+    yield
+
+
+app = FastAPI(title="RIDO Vehicle Rental API", version="1.0.0", lifespan=lifespan,
               description="Tier 2 (application layer) of the 3-tier Vehicle Rental Management System.")
 app.state.limiter = limiter
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allow_credentials=False,
                    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
                    allow_headers=["Authorization", "Content-Type"])

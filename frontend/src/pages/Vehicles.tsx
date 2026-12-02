@@ -7,7 +7,7 @@ import {
   Badge, Busy, Empty, ErrorBox, Field, Modal, PageHeader, Presence, Skeleton, Tabs, useAsync, useConfirm, useToast,
 } from "../components/ui";
 import { BookingDrawer, type BookingPrefill } from "../components/booking";
-import { fixEnd, NO_FILTERS, useVehicleFilters, VehicleCard, VehicleCell, VehicleToolbar } from "../components/vehicles";
+import { fixEnd, NO_FILTERS, tripDays, useVehicleFilters, VehicleCard, VehicleCell, VehicleToolbar } from "../components/vehicles";
 import { addDays, count, date, money } from "../format";
 import {
   FUEL_TYPES, TRANSMISSIONS, VEHICLE_STATUSES, VEHICLE_TYPES,
@@ -23,7 +23,7 @@ export default function Vehicles() {
   const dated = !!from && to >= from;
   const { data, error, loading, reload } = useAsync(
     () => api.get<Vehicle[]>("/vehicles", { status, from: dated ? from : "", to: dated ? to : "" }), [status, from, to]);
-  const { f, setF, rows, ceiling, trip, score, scoring, ready } = useVehicleFilters(data, { start: dated ? from : "", days: data?.[0]?.estimate?.days ?? 1, endpoint: "/ai/recommendations" });
+  const { f, setF, rows, ceiling, trip, score, scoring, ready } = useVehicleFilters(data, { start: dated ? from : "", days: dated ? tripDays(from, to) : 1, endpoint: "/ai/recommendations" });
   const [editing, setEditing] = useState<Vehicle | "new" | null>(null);
   const [checking, setChecking] = useState<Vehicle | null>(null);
   const [booking, setBooking] = useState<BookingPrefill | null>(null);

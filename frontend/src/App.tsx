@@ -220,9 +220,22 @@ class PageBoundary extends Component<{ children: ReactNode }, { error: Error | n
   }
 }
 
+/** Once someone is signed in and the first page is up, fetch the other pages' code so menu clicks open at once. */
+function preload(role: Role) {
+  const shared = [() => import("./pages/Assistant"), () => import("./pages/SmartSearch"), () => import("./pages/Recommend")];
+  const admin = [() => import("./pages/Rentals"), () => import("./pages/Vehicles"), () => import("./pages/Customers"), () => import("./pages/Payments"),
+    () => import("./pages/Maintenance"), () => import("./pages/Reports"), () => import("./pages/Pricing"), () => import("./pages/Insights"), () => import("./pages/Settings")];
+  return setTimeout(() => { for (const load of role === "admin" ? [...admin, ...shared] : shared) load().catch(() => {}); }, 1500);
+}
+
 function RequireAuth() {
-  const { email } = useApp();
+  const { email, role } = useApp();
   const loc = useLocation();
+  useEffect(() => {
+    if (!email) return;
+    const t = preload(role);
+    return () => clearTimeout(t);
+  }, [email, role]);
   if (!email) return <Navigate to="/login" replace state={{ from: loc.pathname }} />;
   return <Layout />;
 }

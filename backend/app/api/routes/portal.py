@@ -2,7 +2,9 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends, Query, Request
+from fastapi.routing import APIRoute
 
+from app.core.errors import CustomerNotFound, Unauthorized
 from app.middleware.dependencies import get_current_customer
 from app.middleware.rate_limit import AI_LIMIT, limiter
 from app.schemas.ai import ChatRequest, RecommendationRequest, SearchRequest
@@ -10,7 +12,23 @@ from app.schemas.common import VehicleType
 from app.schemas.entities import CustomerOut, PortalBooking, PortalVehicle, RentalCreatedOut, RentalOut
 from app.services import portal_service
 
-router = APIRouter(prefix="/portal", tags=["customer portal"], dependencies=[Depends(get_current_customer)])
+
+
+class PortalRoute(APIRoute):
+    """If the signed-in customer's account is gone, ask them to sign in again (401) instead of showing an id they can't act on."""
+    def get_route_handler(self):
+        handler = super().get_route_handler()
+
+        async def wrapped(request: Request):
+            try:
+                return await handler(request)
+            except CustomerNotFound:
+                raise Unauthorized("Your account was not found. Please sign in again") from None
+        return wrapped
+
+
+router = APIRouter(prefix="/portal", tags=["customer portal"], dependencies=[Depends(get_current_customer)],
+                   route_class=PortalRoute)
 
 
 @router.get("/me", response_model=CustomerOut)

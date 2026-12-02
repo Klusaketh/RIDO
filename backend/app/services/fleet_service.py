@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 from app.core.config import today
 from app.core.database import read_only, transaction
-from app.core.errors import BusinessRuleViolation, Conflict, NotFound
+from app.core.errors import BusinessRuleViolation, Conflict, CustomerNotFound, NotFound
 from app.repositories import customer_repository as customers
 from app.repositories import maintenance_repository as maintenance
 from app.repositories import rental_repository as rentals
@@ -98,7 +98,7 @@ def get_customer(customer_id: int) -> dict:
     with read_only() as conn:
         c = customers.get(conn, customer_id)
     if c is None:
-        raise NotFound(f"Customer #{customer_id} not found")
+        raise CustomerNotFound(f"Customer #{customer_id} not found")
     return c
 
 
@@ -116,14 +116,14 @@ def update_customer(customer_id: int, data: CustomerUpdate) -> dict:
     with transaction() as conn:
         c = customers.update(conn, customer_id, payload)
         if c is None:
-            raise NotFound(f"Customer #{customer_id} not found")
+            raise CustomerNotFound(f"Customer #{customer_id} not found")
         return c
 
 
 def delete_customer(customer_id: int) -> None:
     with transaction() as conn:
         if customers.get(conn, customer_id) is None:
-            raise NotFound(f"Customer #{customer_id} not found")
+            raise CustomerNotFound(f"Customer #{customer_id} not found")
         if customers.count_rentals(conn, customer_id):
             raise Conflict("Customer has rental history (kept for invoices); it cannot be deleted")
         customers.delete(conn, customer_id)

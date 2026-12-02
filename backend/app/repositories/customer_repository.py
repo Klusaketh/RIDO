@@ -60,20 +60,22 @@ def history_stats(conn: Connection, customer_id: int, today) -> dict:
     """, {"id": customer_id, "today": today}) or {}
 
 
-def type_preferences(conn: Connection, customer_id: int) -> dict[str, int]:
+def rental_profile(conn: Connection, customer_id: int) -> tuple[dict[str, int], dict[int, int]] | None:
+    """(rentals per type, trouble-free completed rentals per vehicle), or None when there is no such customer."""
     rows = fetch_all(conn, """
-        SELECT v.type, COUNT(*) AS n FROM rentals r JOIN vehicles v ON v.vehicle_id = r.vehicle_id
-        WHERE r.customer_id = :id AND r.status <> 'cancelled' GROUP BY v.type
+        SELECT v.type, r.vehicle_id,
+               COUNT(r.rental_id) FILTER (WHERE r.status <> 'cancelled')                          AS n,
+               COUNT(r.rental_id) FILTER (WHERE r.status = 'completed' AND NOT r.damage_reported) AS ok
+        FROM customers c LEFT JOIN rentals r USING (customer_id) LEFT JOIN vehicles v USING (vehicle_id)
+        WHERE c.customer_id = :id GROUP BY v.type, r.vehicle_id
     """, {"id": customer_id})
-    return {r["type"]: int(r["n"]) for r in rows}
-
-
-def vehicles_rented(conn: Connection, customer_id: int) -> dict[int, int]:
-    rows = fetch_all(conn, """
-        SELECT vehicle_id, COUNT(*) AS n FROM rentals
-        WHERE customer_id = :id AND status = 'completed' AND NOT damage_reported GROUP BY vehicle_id
-    """, {"id": customer_id})
-    return {r["vehicle_id"]: int(r["n"]) for r in rows}
+    if not rows:
+        return None
+    types: dict[str, int] = {}
+    for r in rows:
+        if r["n"]:
+            types[r["type"]] = types.get(r["type"], 0) + int(r["n"])
+    return types, {r["vehicle_id"]: int(r["ok"]) for r in rows if r["ok"]}
 
 
 def lock(conn: Connection, customer_id: int) -> None:

@@ -16,6 +16,10 @@ class NotFound(AppError):
     code = "not_found"
 
 
+class CustomerNotFound(NotFound):
+    """The portal turns this into "please sign in again": the token outlived the account."""
+
+
 class Conflict(AppError):
     status_code = 409
     code = "conflict"

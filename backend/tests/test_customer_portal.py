@@ -165,3 +165,14 @@ def test_portal_search_and_recommendations(client, auth, users, monkeypatch):
     for path in ("search", "recommendations"):
         assert client.post(f"/api/portal/{path}", json={}).status_code == 401
         assert client.post(f"/api/portal/{path}", headers=auth, json={}).status_code == 403
+
+
+def test_token_of_a_missing_account_means_sign_in_again(client):
+    from app.core.security import create_access_token
+    h = {"Authorization": f"Bearer {create_access_token(999999, 'gone@example.com', 'customer')[0]}"}
+    assert client.get("/api/portal/rentals", headers=h).status_code == 401
+    assert client.get("/api/portal/me", headers=h).status_code == 401
+    r = client.post("/api/portal/recommendations", headers=h, json={"budget_per_day": 5000, "passengers": 2, "explain": False})
+    assert r.status_code == 401 and "sign in again" in r.json()["error"]["message"]
+    b = client.post("/api/portal/rentals", headers=h, json={"vehicle_id": 2, "rental_date": d(250), "return_date": d(251)})
+    assert b.status_code == 401

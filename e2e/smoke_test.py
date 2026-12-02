@@ -168,9 +168,8 @@ def main():
         def _():
             my_row().get_by_role("button", name="Return").click()
             dialog.get_by_role("button", name="Complete return").click()
-            done = dialog.get_by_role("button", name="Done")
-            if done.count():
-                done.click()
+            dialog.get_by_role("button", name="Done").click()          # appears once the server has saved the return
+            expect(dialog).to_have_count(0)
             expect(my_row()).to_contain_text(re.compile("completed", re.I))
 
         @step(page, "10 Availability updated")
